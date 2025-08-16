@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Will You Be My Forever?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(#ffb6c1, #ff69b4);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: background 1s ease;
+    }
+
+    h1 {
+      color: white;
+      font-size: 2.5em;
+      text-align: center;
+      padding: 20px;
+      animation: fadeIn 2s ease-in-out;
+      text-shadow: 2px 2px #e91e63;
+    }
+
+    #buttons {
+      display: flex;
+      gap: 30px;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    button {
+      font-size: 1.2em;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .yes {
+      background-color: #fff;
+      color: #e91e63;
+      font-weight: bold;
+      box-shadow: 0 0 15px white;
+    }
+
+    .no {
+      background-color: #e91e63;
+      color: #fff;
+      font-weight: bold;
+      position: relative;
+      transform-origin: center center;
+      box-shadow: 0 0 15px #e91e63;
+    }
+
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 5px); }
+      50% { transform: translate(5px, -5px); }
+      75% { transform: translate(-5px, 5px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: pink;
+      transform: rotate(45deg);
+      animation: float 10s linear infinite;
+      opacity: 0.7;
+      z-index: 1;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background-color: pink;
+      border-radius: 50%;
+    }
+
+    .heart::before {
+      top: -10px;
+      left: 0;
+    }
+
+    .heart::after {
+      left: -10px;
+      top: 0;
+    }
+
+    @keyframes float {
+      0% { bottom: -10%; left: calc(100% * var(--i)); opacity: 0; }
+      50% { opacity: 1; }
+      100% { bottom: 110%; opacity: 0; }
+    }
+
+    #pleadMsg {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      color: #e91e63;
+      padding: 15px 25px;
+      border-radius: 20px;
+      font-size: 1em;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 999;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    #yesBox {
+      display: none;
+      background: white;
+      color: #e91e63;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 10;
+      max-width: 80%;
+    }
+
+    .heartbroken {
+      background: radial-gradient(circle at center, #2c2c2c 0%, #000000 100%);
+    }
+
+    .romantic {
+      background: linear-gradient(to top right, #ffe0f0, #ffb3c6, #ffc1e3);
+      /* Or use image background:
+      background: url('romantic-bg.jpg') no-repeat center center / cover;
+      */
+    }
+
+    .crying {
+      font-size: 4em;
+      position: fixed;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="mainTitle">Will You Be My Girlfriend... <br>Forever? 💖</h1>
+
+  <div id="buttons">
+    <button class="yes" onclick="showYesMessage()">Yes 💍</button>
+    <button class="no" id="noBtn" onclick="noPressed()">No 🙈</button>
+  </div>
+
+  <div id="pleadMsg">Ayyyeee 🥺 please say yes... you're my whole heart 💗</div>
+
+  <div id="yesBox">
+    <h2>Yaaay! 💖</h2>
+    <p>You just made me the happiest person alive! Forever it is! 💕</p>
+  </div>
+
+  <div class="crying" id="cryingFace">💔😭</div>
+
+  <!-- Audio files -->
+  <audio id="bgMusic" autoplay loop>
+    <source src="romantic.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="sadMusic">
+    <source src="sad.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    let noBtn = document.getElementById("noBtn");
+    let pleadMsg = document.getElementById("pleadMsg");
+    let cryingFace = document.getElementById("cryingFace");
+    let bgMusic = document.getElementById("bgMusic");
+    let sadMusic = document.getElementById("sadMusic");
+    let shrinkFactor = 1;
+    let msgIndex = 0;
+
+    const messages = [
+      "Pleaseeee 🥺 say yes...",
+      "Don't break my heart 💔",
+      "You're the one 😢",
+      "You're my everything 💘",
+      "Still waiting for your yes... 💞"
+    ];
+
+    function showYesMessage() {
+      document.getElementById('yesBox').style.display = 'block';
+      document.getElementById('mainTitle').innerHTML = "She said YES! 💑";
+
+      // Romantic background
+      document.body.classList.remove('heartbroken');
+      document.body.classList.add('romantic');
+      cryingFace.style.display = 'none';
+
+      // Heartburst
+      for (let i = 0; i < 50; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.style.left = `${Math.random() * 100}%`;
+        heart.style.bottom = '-20px';
+        heart.style.animationDuration = `${2 + Math.random() * 2}s`;
+        document.body.appendChild(heart);
+      }
+
+      // Music
+      sadMusic.pause();
+      sadMusic.currentTime = 0;
+      bgMusic.play();
+    }
+
+    function noPressed() {
+      noBtn.classList.add('shake');
+      setTimeout(() => noBtn.classList.remove('shake'), 400);
+
+      shrinkFactor *= 0.9;
+      noBtn.style.transform = `scale(${shrinkFactor})`;
+
+      // Show rotating message
+      pleadMsg.innerText = messages[msgIndex % messages.length];
+      msgIndex++;
+      pleadMsg.style.display = 'block';
+
+      // Background and face
+      document.body.classList.remove('romantic');
+      document.body.classList.add('heartbroken');
+      cryingFace.style.display = 'block';
+      document.getElementById('mainTitle').innerHTML = "My heart is shattered 💔";
+
+      // Music switch
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+      sadMusic.play();
+    }
+
+    // Floating hearts
+    for (let i = 0; i < 25; i++) {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.setProperty('--i', Math.random());
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.animationDuration = `${5 + Math.random() * 5}s`;
+      document.body.appendChild(heart);
+    }
+  </script>
+</body>
+</html>
+
